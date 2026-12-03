@@ -21,7 +21,7 @@ const Loginsign = () => {
 
   const login = async () => {
     try {
-      const response = await fetch('https://shopper-backend-f01t.onrender.com/login', {
+      const response = await fetch('https://shopper-backend-37ge.onrender.com/login', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -45,7 +45,7 @@ const Loginsign = () => {
 
   const signup = async () => {
     try {
-      const response = await fetch('https://shopper-backend-f01t.onrender.com/signup', {
+      const response = await fetch('https://shopper-backend-37ge.onrender.com/signup', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
