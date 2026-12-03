@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import "./CSS/Loginsing.css";
 import { ShoppingBag, Eye, EyeOff } from 'lucide-react';
@@ -22,7 +21,7 @@ const Loginsign = () => {
 
   const login = async () => {
     try {
-      const response = await fetch('http://localhost:4000/login', {
+      const response = await fetch('https://shopper-backend-f01t.onrender.com/login', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -46,7 +45,7 @@ const Loginsign = () => {
 
   const signup = async () => {
     try {
-      const response = await fetch('http://localhost:4000/signup', {
+      const response = await fetch('https://shopper-backend-f01t.onrender.com/signup', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
