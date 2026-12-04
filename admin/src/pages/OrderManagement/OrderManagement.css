@@ -1,19 +1,20 @@
-/* ====================================
-   ORDER MANAGEMENT — FULL RESPONSIVE
-   NO HORIZONTAL SCROLL
-==================================== */
+
+/* ==========================================
+   ORDER MANAGEMENT - FULL RESPONSIVE CSS
+========================================== */
 
 .order-management {
-    padding: 20px;
     width: 100%;
+    min-height: 100vh;
+    padding: 20px;
     box-sizing: border-box;
     background: #f8f9fb;
-    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-/* ====================================
+/* ==========================================
    PAGE TITLE
-==================================== */
+========================================== */
 
 .order-management h1 {
     font-size: 28px;
@@ -22,9 +23,9 @@
     font-weight: 700;
 }
 
-/* ====================================
-   SEARCH / FILTER CONTROLS
-==================================== */
+/* ==========================================
+   SEARCH AND FILTER CONTROLS
+========================================== */
 
 .order-controls {
     display: flex;
@@ -35,14 +36,15 @@
 
 .order-controls input,
 .order-controls select {
+    flex: 1;
+    min-width: 200px;
     padding: 12px 14px;
     border-radius: 10px;
     border: 1px solid #ddd;
     outline: none;
     font-size: 14px;
     background: white;
-    flex: 1;
-    min-width: 220px;
+    box-sizing: border-box;
     transition: 0.3s ease;
 }
 
@@ -52,29 +54,30 @@
     box-shadow: 0 0 0 3px rgba(255, 65, 65, 0.1);
 }
 
-/* ====================================
+/* ==========================================
    TABLE CONTAINER
-==================================== */
+========================================== */
 
 .order-list-table {
     width: 100%;
     background: white;
     border-radius: 16px;
     padding: 18px;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.06);
-    overflow: hidden;
+    box-sizing: border-box;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
 }
 
-/* ====================================
+/* ==========================================
    TABLE
-==================================== */
+========================================== */
 
-table {
+.order-list-table table {
     width: 100%;
     border-collapse: collapse;
 }
 
-th {
+.order-list-table th {
     background: #fafafa;
     color: #333;
     padding: 16px;
@@ -82,27 +85,30 @@ th {
     font-size: 14px;
     font-weight: 600;
     border-bottom: 1px solid #eee;
+    white-space: nowrap;
 }
 
-td {
+.order-list-table td {
     padding: 16px;
     border-bottom: 1px solid #f0f0f0;
     font-size: 14px;
     color: #444;
+    overflow-wrap: anywhere;
 }
 
 /* ROW HOVER */
-tbody tr {
+
+.order-list-table tbody tr {
     transition: 0.3s ease;
 }
 
-tbody tr:hover {
+.order-list-table tbody tr:hover {
     background: #fafafa;
 }
 
-/* ====================================
+/* ==========================================
    STATUS BADGES
-==================================== */
+========================================== */
 
 .status-badge {
     padding: 6px 12px;
@@ -111,6 +117,7 @@ tbody tr:hover {
     font-weight: 600;
     text-transform: capitalize;
     display: inline-block;
+    white-space: nowrap;
 }
 
 .status-badge.pending {
@@ -148,22 +155,25 @@ tbody tr:hover {
     color: #383d41;
 }
 
-/* ====================================
+/* ==========================================
    STATUS SELECT
-==================================== */
+========================================== */
 
-td select {
+.order-list-table td select {
     padding: 8px 10px;
     border-radius: 8px;
     border: 1px solid #ccc;
     outline: none;
     cursor: pointer;
     background: white;
+    font-size: 13px;
+    max-width: 170px;
+    width: 100%;
 }
 
-/* ====================================
+/* ==========================================
    LOADER
-==================================== */
+========================================== */
 
 .loader-container {
     display: flex;
@@ -187,14 +197,15 @@ td select {
     0% {
         transform: rotate(0deg);
     }
+
     100% {
         transform: rotate(360deg);
     }
 }
 
-/* ====================================
+/* ==========================================
    PAGINATION
-==================================== */
+========================================== */
 
 .pagination {
     display: flex;
@@ -224,9 +235,26 @@ td select {
     cursor: not-allowed;
 }
 
-/* ====================================
+/* ==========================================
+   LARGE LAPTOP RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .order-management {
+        padding: 18px;
+    }
+
+    .order-list-table th,
+    .order-list-table td {
+        padding: 13px;
+        font-size: 13px;
+    }
+}
+
+/* ==========================================
    TABLET RESPONSIVE
-==================================== */
+========================================== */
 
 @media (max-width: 992px) {
 
@@ -235,20 +263,31 @@ td select {
     }
 
     .order-management h1 {
-        font-size: 24px;
+        font-size: 25px;
     }
 
-    th,
-    td {
-        padding: 14px;
-        font-size: 13px;
+    .order-controls {
+        gap: 12px;
+    }
+
+    .order-list-table {
+        padding: 12px;
+    }
+
+    .order-list-table th,
+    .order-list-table td {
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .order-list-table td select {
+        font-size: 12px;
     }
 }
 
-/* ====================================
-   MOBILE RESPONSIVE
-   TABLE → CARD VIEW
-==================================== */
+/* ==========================================
+   MOBILE RESPONSIVE - CARD VIEW
+========================================== */
 
 @media (max-width: 768px) {
 
@@ -257,128 +296,261 @@ td select {
         padding-bottom: 90px;
     }
 
-    /* CONTROLS */
+    .order-management h1 {
+        font-size: 23px;
+        margin-bottom: 18px;
+    }
+
+    /* SEARCH AND FILTER */
+
     .order-controls {
         flex-direction: column;
+        gap: 12px;
     }
 
     .order-controls input,
     .order-controls select {
         width: 100%;
         min-width: 100%;
+        flex: unset;
+        padding: 12px;
     }
 
-    /* REMOVE TABLE STRUCTURE */
-    table,
-    thead,
-    tbody,
-    th,
-    td,
-    tr {
+    /* TABLE CONTAINER */
+
+    .order-list-table {
+        width: 100%;
+        padding: 5px;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    /* HIDE TABLE HEADER */
+
+    .order-list-table table,
+    .order-list-table tbody {
         display: block;
         width: 100%;
     }
 
-    /* HIDE HEADERS */
-    thead {
+    .order-list-table thead {
         display: none;
     }
 
     /* ORDER CARD */
-    tr {
+
+    .order-list-table tbody tr {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
         background: white;
         border-radius: 14px;
-        margin-bottom: 18px;
-        padding: 14px;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        padding: 12px 15px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
     }
 
-    td {
-        border: none;
+    .order-list-table tbody tr:hover {
+        background: white;
+    }
+
+    /* CARD CONTENT */
+
+    .order-list-table tbody td {
         display: flex;
+        width: 100%;
+        box-sizing: border-box;
         justify-content: space-between;
         align-items: center;
-        padding: 10px 0;
-        font-size: 13px;
         gap: 10px;
-        word-break: break-word;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 13px;
+        text-align: right;
     }
 
-    /* LABELS */
-    td::before {
+    .order-list-table tbody td:last-child {
+        border-bottom: none;
+    }
+
+    /* CARD LABELS */
+
+    .order-list-table tbody td::before {
         font-weight: 600;
         color: #333;
-        min-width: 100px;
+        text-align: left;
+        flex-shrink: 0;
     }
 
-    td:nth-child(1)::before {
+    .order-list-table tbody td:nth-child(1)::before {
         content: "Order ID";
     }
 
-    td:nth-child(2)::before {
+    .order-list-table tbody td:nth-child(2)::before {
         content: "Customer";
     }
 
-    td:nth-child(3)::before {
+    .order-list-table tbody td:nth-child(3)::before {
         content: "Date";
     }
 
-    td:nth-child(4)::before {
+    .order-list-table tbody td:nth-child(4)::before {
         content: "Amount";
     }
 
-    td:nth-child(5)::before {
+    .order-list-table tbody td:nth-child(5)::before {
         content: "Status";
     }
 
-    td:nth-child(6)::before {
+    .order-list-table tbody td:nth-child(6)::before {
         content: "Action";
     }
 
-    td select {
+    /* STATUS SELECT */
+
+    .order-list-table td select {
         width: 150px;
+        max-width: 60%;
+        padding: 8px;
+        font-size: 12px;
     }
+
+    /* NO ORDERS MESSAGE */
+
+    .order-list-table tbody tr:has(td[colspan]) {
+        display: block;
+    }
+
+    .order-list-table td[colspan] {
+        display: block;
+        text-align: center !important;
+    }
+
+    .order-list-table td[colspan]::before {
+        content: none;
+    }
+
+    /* PAGINATION */
 
     .pagination {
         gap: 10px;
+        margin-top: 20px;
     }
 
     .pagination button {
-        padding: 8px 14px;
+        padding: 9px 14px;
         font-size: 13px;
     }
 }
 
-/* ====================================
-   SMALL MOBILE
-==================================== */
+/* ==========================================
+   SMALL MOBILE RESPONSIVE
+========================================== */
 
 @media (max-width: 480px) {
 
+    .order-management {
+        padding: 10px;
+        padding-bottom: 85px;
+    }
+
     .order-management h1 {
-        font-size: 22px;
+        font-size: 21px;
     }
 
-    td {
-        font-size: 12px;
+    .order-controls input,
+    .order-controls select {
+        font-size: 13px;
+        padding: 11px;
     }
 
-    td::before {
-        min-width: 85px;
-        font-size: 12px;
+    .order-list-table {
+        padding: 4px;
     }
 
-    td select {
-        width: 130px;
+    .order-list-table tbody tr {
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+
+    .order-list-table tbody td {
         font-size: 12px;
+        gap: 6px;
+        padding: 9px 0;
+    }
+
+    .order-list-table tbody td::before {
+        font-size: 12px;
+        min-width: 75px;
+    }
+
+    .order-list-table td select {
+        width: 135px;
+        max-width: 60%;
+        font-size: 11px;
+        padding: 7px 5px;
     }
 
     .status-badge {
         font-size: 11px;
-        padding: 5px 10px;
+        padding: 5px 9px;
+    }
+
+    .pagination {
+        gap: 8px;
+    }
+
+    .pagination button {
+        padding: 8px 12px;
+        font-size: 12px;
     }
 
     .pagination span {
-        font-size: 13px;
+        font-size: 12px;
+    }
+}
+
+/* ==========================================
+   EXTRA SMALL MOBILE
+========================================== */
+
+@media (max-width: 360px) {
+
+    .order-management {
+        padding: 8px;
+    }
+
+    .order-management h1 {
+        font-size: 19px;
+    }
+
+    .order-list-table tbody tr {
+        padding: 9px;
+    }
+
+    .order-list-table tbody td {
+        font-size: 11px;
+        gap: 5px;
+    }
+
+    .order-list-table tbody td::before {
+        font-size: 11px;
+        min-width: 65px;
+    }
+
+    .order-list-table td select {
+        width: 120px;
+        font-size: 10px;
+        padding: 7px 4px;
+    }
+
+    .pagination {
+        gap: 6px;
+    }
+
+    .pagination button {
+        padding: 7px 10px;
+        font-size: 11px;
     }
 }
