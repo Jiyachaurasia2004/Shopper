@@ -6,8 +6,8 @@ const adminAuth = require('../middleware/adminAuth');
 
 const { body, validationResult } = require('express-validator');
 
-router.get('/stats', fetchUser, adminAuth, adminController.getStats);
-router.get('/orders', fetchUser, adminAuth, adminController.getAllOrders);
+router.get('/stats', adminController.getStats);
+router.get('/orders', adminController.getAllOrders);
 router.put('/orders/:id/status', [
     fetchUser,
     adminAuth,
