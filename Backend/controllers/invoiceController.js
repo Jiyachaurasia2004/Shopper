@@ -1,74 +1,183 @@
-const PDFDocument = require('pdfkit');
-const Order = require('../models/Order');
-const path = require('path');
+
+const PDFDocument = require("pdfkit");
+const Order = require("../models/Order");
 
 exports.downloadInvoice = async (req, res) => {
-    try {
-        const orderId = req.params.orderId;
-        const order = await Order.findById(orderId).populate('userId', 'name email');
+  let doc;
 
-        if (!order) {
-            return res.status(404).json({ success: false, message: "Order not found" });
-        }
+  try {
+    const orderId = req.params.orderId;
 
-        // Check if the requesting user owns the order
-        if (order.userId._id.toString() !== req.user.id) {
-            return res.status(403).json({ success: false, message: "Not authorized to view this invoice" });
-        }
+    const order = await Order.findById(orderId).populate(
+      "userId",
+      "name email"
+    );
 
-        const invoiceName = `invoice-${orderId}.pdf`;
-
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="${invoiceName}"`);
-
-        const doc = new PDFDocument({ margin: 50 });
-        doc.pipe(res);
-
-        // Header
-        doc.fontSize(20).text('Invoice', { align: 'center' });
-        doc.moveDown();
-
-        // Order Details
-        doc.fontSize(12).text(`Order ID: ${order._id}`);
-        doc.text(`Date: ${new Date(order.date).toLocaleDateString()}`);
-        doc.text(`Payment ID: ${order.paymentId || 'N/A'}`);
-        doc.text(`Status: ${order.status.toUpperCase()}`);
-        doc.moveDown();
-
-        // Customer Details
-        doc.text(`Customer Name: ${order.address.name}`);
-        doc.text(`Phone: ${order.address.phone}`);
-        doc.text(`Address: ${order.address.street}, ${order.address.city}, ${order.address.pincode}`);
-        doc.moveDown();
-
-        // Items Table Header
-        doc.font('Helvetica-Bold');
-        doc.text('Item', 50, doc.y);
-        doc.text('Qty', 350, doc.y);
-        doc.text('Price', 450, doc.y);
-        doc.moveDown();
-        doc.font('Helvetica');
-
-        // Items
-        let yPos = doc.y;
-        order.items.forEach(item => {
-            doc.text(item.name, 50, yPos);
-            doc.text(item.quantity.toString(), 350, yPos);
-            doc.text(`Rs. ${item.new_price}`, 450, yPos);
-            yPos += 20;
-        });
-
-        doc.y = yPos + 20;
-        doc.moveDown();
-        
-        // Total Amount
-        doc.font('Helvetica-Bold');
-        doc.text(`Total Amount: Rs. ${order.amount}`, { align: 'right' });
-
-        doc.end();
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, message: error.message });
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found"
+      });
     }
+
+    // Check authorization
+    if (
+      !order.userId ||
+      order.userId._id.toString() !== req.user.id
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized to view this invoice"
+      });
+    }
+
+    // FIX DATE
+    const formattedDate = order.createdAt
+      ? new Date(order.createdAt).toLocaleDateString("en-IN")
+      : "N/A";
+
+    // FIX TOTAL AMOUNT
+    const totalAmount = Number(order.totalAmount || 0);
+
+    const invoiceName = `invoice-${orderId}.pdf`;
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${invoiceName}"`
+    );
+
+    doc = new PDFDocument({ margin: 50 });
+
+    // Handle PDF stream errors
+    doc.on("error", (error) => {
+      console.error("PDF Error:", error);
+
+      if (!res.destroyed) {
+        res.destroy(error);
+      }
+    });
+
+    doc.pipe(res);
+
+    // HEADER
+    doc.fontSize(20)
+      .font("Helvetica-Bold")
+      .text("Invoice", { align: "center" });
+
+    doc.moveDown();
+
+    // ORDER DETAILS
+    doc.fontSize(12).font("Helvetica");
+
+    doc.text(`Order ID: ${order._id}`);
+    doc.text(`Date: ${formattedDate}`);
+    doc.text(`Payment ID: ${order.paymentId || "N/A"}`);
+    doc.text(`Status: ${(order.status || "pending").toUpperCase()}`);
+
+    doc.moveDown();
+
+    // CUSTOMER DETAILS
+    doc.font("Helvetica-Bold").text("Customer Details");
+    doc.font("Helvetica");
+
+    doc.text(`Customer Name: ${order.address?.name || "N/A"}`);
+    doc.text(`Email: ${order.userId.email || "N/A"}`);
+    doc.text(`Phone: ${order.address?.phone || "N/A"}`);
+
+    doc.text(
+      `Address: ${
+        [
+          order.address?.street,
+          order.address?.city,
+          order.address?.pincode
+        ].filter(Boolean).join(", ") || "N/A"
+      }`
+    );
+
+    doc.moveDown();
+
+    // ITEMS TABLE HEADER
+    doc.font("Helvetica-Bold");
+
+    const tableY = doc.y;
+
+    doc.text("Item", 50, tableY);
+    doc.text("Qty", 350, tableY);
+    doc.text("Price", 450, tableY);
+
+    doc.moveTo(50, tableY + 20)
+      .lineTo(550, tableY + 20)
+      .stroke();
+
+    doc.font("Helvetica");
+
+    // ITEMS
+    let yPos = tableY + 30;
+
+    (order.items || []).forEach((item) => {
+      doc.text(item.name || "N/A", 50, yPos, {
+        width: 260
+      });
+
+      doc.text(String(item.quantity || 0), 350, yPos);
+
+      doc.text(
+        `Rs. ${Number(item.new_price || 0).toFixed(2)}`,
+        450,
+        yPos
+      );
+
+      yPos += 25;
+    });
+
+    // TOTAL AMOUNT
+    yPos += 20;
+
+    doc.moveTo(50, yPos)
+      .lineTo(550, yPos)
+      .stroke();
+
+    yPos += 15;
+
+    doc.font("Helvetica-Bold")
+      .fontSize(14);
+
+    doc.text(
+      `Total Amount: Rs. ${totalAmount.toFixed(2)}`,
+      50,
+      yPos,
+      {
+        width: 500,
+        align: "right"
+      }
+    );
+
+    // FOOTER
+    doc.moveDown(4);
+
+    doc.fontSize(10)
+      .font("Helvetica")
+      .text("Thank you for shopping with us!", {
+        align: "center"
+      });
+
+    // FINISH PDF
+    doc.end();
+
+  } catch (error) {
+    console.error("Invoice Controller Error:", error);
+
+    // Do not send JSON after PDF response has started
+    if (!res.headersSent) {
+      return res.status(500).json({
+        success: false,
+        message: error.message
+      });
+    }
+
+    if (!res.destroyed) {
+      res.destroy(error);
+    }
+  }
 };
